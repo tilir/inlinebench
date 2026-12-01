@@ -12,7 +12,13 @@ GCC и Clang. Ruby запускает серию измерений, а gnuplot 
   `folly::doNotOptimizeAway` для сохранения результата шаффла.
 - `run.rb` считает медианы, а `plot.gp` строит график по `timings.tsv`.
 
-Для проверки выполните `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release`
-и `SEED=123 RUNS=1 cmake --build build --target plot`. Путь к установленной
-Folly задаётся через `-DFOLLY_PATH=/path/to/folly`, по умолчанию используется
-`../folly/install`. Результаты находятся в `build/results/`.
+Для проверки выполните:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+SEED=123 RUNS=1 cmake --build build --target plot-inline-bench plot-inline-bench-nounroll
+```
+
+Путь к установленной Folly задаётся через `-DFOLLY_PATH=/path/to/folly`, по умолчанию используется
+`../folly/install`. Результаты находятся в `build/results/` и
+`build/results-no-unroll/` соответственно.

@@ -7,6 +7,10 @@ def median(samples)
   sorted.length.odd? ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2.0
 end
 
+def latency_reduction(inlined, out_of_line)
+  out_of_line.zero? ? Float::NAN : 100.0 * (1.0 - inlined / out_of_line)
+end
+
 abort "Usage: ruby run.rb BENCHMARK GNUPLOT OUTPUT_DIR" unless ARGV.length == 3
 benchmark, gnuplot, output = ARGV
 benchmark = File.expand_path(benchmark)
@@ -34,16 +38,19 @@ rows = [0, *(2..10)].map do |size|
     end
   end
   inlined, out_of_line = measurements.transpose.map { |samples| median(samples) }
-  reduction = out_of_line.zero? ? Float::NAN : 100.0 * (1.0 - inlined / out_of_line)
-  [size, inlined, out_of_line, reduction]
+  reduction = latency_reduction(inlined, out_of_line)
+  reductions = measurements.map { |pair| latency_reduction(*pair) }.select(&:finite?)
+  low, high = reductions.empty? ? [Float::NAN, Float::NAN] : reductions.minmax
+  [size, inlined, out_of_line, reduction, low, high]
 end
 
 Dir.chdir(output) do
   File.open("timings.tsv", "w") do |file|
-    file.puts "# elements\tinline_ns\tnoinline_ns\tlatency_reduction_pct"
+    file.puts "# elements\tinline_ns\tnoinline_ns\tlatency_reduction_pct\tmin_reduction_pct\tmax_reduction_pct"
     rows.each { |row| file.puts row.join("\t") }
   end
   FileUtils.cp(File.join(__dir__, "plot.gp"), "plot.gp")
   abort "gnuplot failed" unless system(gnuplot, "plot.gp")
 end
 puts "Wrote #{File.join(output, "inline-speedup.png")}"
+puts "Wrote #{File.join(output, "inline-speedup-shuffle.png")}"
