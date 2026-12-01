@@ -15,8 +15,9 @@ find_program(GNUPLOT_EXECUTABLE NAMES gnuplot REQUIRED)
 add_executable(inline-bench benchmark.cpp work.cpp)
 add_executable(inline-bench-no-unroll benchmark.cpp work.cpp)
 add_executable(sum-mod-bench sum_mod_benchmark.cpp sum_mod.cpp)
+add_executable(mix-bench mix_benchmark.cpp mix.cpp)
 
-foreach(benchmark_target IN ITEMS inline-bench inline-bench-no-unroll sum-mod-bench)
+foreach(benchmark_target IN ITEMS inline-bench inline-bench-no-unroll sum-mod-bench mix-bench)
   target_compile_features(${benchmark_target} PRIVATE cxx_std_20)
   target_link_libraries(${benchmark_target} PRIVATE Folly::follybenchmark Folly::folly)
   set_target_properties(${benchmark_target} PROPERTIES INTERPROCEDURAL_OPTIMIZATION FALSE)
@@ -33,7 +34,7 @@ function(add_benchmark_plot plot_target benchmark_target output_dir)
   add_custom_target(${plot_target}
     COMMAND "${Ruby_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/run.rb"
             "$<TARGET_FILE:${benchmark_target}>" "${GNUPLOT_EXECUTABLE}"
-            "${CMAKE_CURRENT_BINARY_DIR}/${output_dir}"
+            "${CMAKE_CURRENT_BINARY_DIR}/${output_dir}" ${ARGN}
     DEPENDS ${benchmark_target}
     USES_TERMINAL
     VERBATIM)
@@ -41,3 +42,4 @@ endfunction()
 
 add_benchmark_plot(plot-inline-bench inline-bench results)
 add_benchmark_plot(plot-inline-bench-nounroll inline-bench-no-unroll results-no-unroll)
+add_benchmark_plot(plot-mix-bench mix-bench results-mix mix)

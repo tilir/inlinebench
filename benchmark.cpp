@@ -1,6 +1,6 @@
+#include "benchmark_args.h"
 #include "work.h"
 
-#include <charconv>
 #include <cstdio>
 #include <string_view>
 
@@ -9,13 +9,6 @@
 namespace {
 unsigned elements = 10;
 unsigned long seed = 0x12345678UL;
-
-template <typename T>
-bool parseUnsigned(std::string_view value, T& result) {
-  const char* end = value.data() + value.size();
-  const auto [ptr, error] = std::from_chars(value.data(), end, result);
-  return error == std::errc{} && ptr == end;
-}
 } // namespace
 
 void measure_inline(unsigned iterations) {
